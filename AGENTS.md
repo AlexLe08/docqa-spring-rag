@@ -11,7 +11,7 @@ area changes.
 
 ## What this is
 
-{{PROJECT_DESCRIPTION}}
+DocQA: a document question-answering service in Java and Spring Boot. Upload documents, and it answers questions about them with an LLM, citing the passages it used (retrieval-augmented generation over Postgres and pgvector).
 
 ## Decision records
 
@@ -25,7 +25,56 @@ the workflow, indexed in its `README.md`.
   history and leave the Why as `TODO(Alex)` for the owner.
 - The `decision-record` skill has the steps for drafting one.
 
-<!-- language:commands -->
+## Commands
+
+Java 25, the current LTS (`.java-version`; mise reads it, set to
+Temurin; move to the next LTS, 29, when it lands in September 2027).
+Classes live under the `dev.alexle.docqa` package.
+
+Built with Gradle through its wrapper (`./gradlew`, which downloads the
+Gradle version in `gradle/wrapper/gradle-wrapper.properties`; never a
+system `gradle`). The build is `build.gradle.kts`; every dependency and
+plugin version is in `gradle/libs.versions.toml`, and Dependabot proposes
+updates monthly.
+
+- `./gradlew build`: compile with every warning as an error
+  (`-Xlint:all -Werror`), run the JUnit 6 tests in `src/test/java/`,
+  check formatting, and fail below the coverage minimum in
+  `build.gradle.kts` (JaCoCo, report in `build/reports/jacoco/`). The
+  tests start Postgres in Docker through Testcontainers, so Docker must
+  be running.
+- `./gradlew spotlessApply`: format with google-java-format;
+  `./gradlew spotlessCheck` only checks
+- `docker compose up -d`: start the local Postgres (`compose.yaml`);
+  `docker compose stop` stops it. Never `down -v`, which deletes its
+  data; ask the owner.
+- `./gradlew bootRun`: build and run the service
+  (`DocqaApplication.java`) on port 8080, with `.env` loaded into the
+  shell first (`set -a && . ./.env && set +a`)
+- `./gradlew wrapper --gradle-version <version>`: move to another Gradle
+  version (run it twice: the second run updates the wrapper itself)
+- `scripts/check.sh`: everything CI's `check` job runs, one line per step.
+  Done means it passes.
+- `scripts/new-worktree.sh <branch>`: the next task's worktree;
+  `scripts/setup-worktree.sh` (the build's downloads, and the main
+  checkout's `.env`) runs inside it.
+- `scripts/cleanup-merged.sh [--apply]`: after a merge, lists (or with
+  `--apply` removes) worktrees and local branches whose PR merged.
+
+## Code rules
+
+- Tests mirror the main tree: `src/test/java/…/FooTest.java` tests
+  `src/main/java/…/Foo.java`. A test that needs the database imports
+  `PostgresContainerConfig` (a real Postgres with pgvector, the image
+  `compose.yaml` runs), never an in-memory stand-in.
+- The schema changes only through a new Flyway migration in
+  `src/main/resources/db/migration/` (`V<n>__<what>.sql`); never edit
+  one that has merged, since databases that ran it won't run it again.
+- Settings live in `src/main/resources/application.yaml`, read from
+  environment variables; each new variable goes in `.env.example`.
+- `docs/plan.md` is the project plan; the roadmap tracks where it stands.
+- The coverage minimum sits just under the current number; raise it when
+  coverage rises, never lower it to pass.
 
 ## Docs
 

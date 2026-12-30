@@ -25,3 +25,16 @@ CLAUDE.local.md
 
 # scripts/check.sh logs and scratch files
 .logs/
+
+# Java
+*.class
+*.jar
+*.log
+hs_err_pid*
+
+# Gradle
+.gradle/
+build/
+.kotlin/
+# The wrapper runs Gradle; it is committed, unlike other jars.
+!gradle/wrapper/gradle-wrapper.jar
