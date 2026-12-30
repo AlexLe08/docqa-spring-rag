@@ -1,7 +1,10 @@
 plugins {
-    application
+    java
     jacoco
     alias(libs.plugins.spotless)
+    // bootRun and bootJar; versions come from the BOM below, not from
+    // Spring's dependency-management plugin.
+    alias(libs.plugins.spring.boot)
 }
 
 group = "dev.alexle"
@@ -20,13 +23,19 @@ repositories {
 }
 
 dependencies {
-    testImplementation(platform(libs.junit.bom))
-    testImplementation(libs.junit.jupiter)
-    testRuntimeOnly(libs.junit.platform.launcher)
-}
+    // Spring Boot's BOM sets the versions of everything below, tests included.
+    implementation(platform(libs.spring.boot.bom))
+    implementation(libs.spring.boot.starter.webmvc)
+    implementation(libs.spring.boot.starter.actuator)
+    implementation(libs.spring.boot.starter.flyway)
+    runtimeOnly(libs.flyway.database.postgresql)
+    runtimeOnly(libs.postgresql)
 
-application {
-    mainClass = "dev.alexle.docqa.App"
+    testImplementation(libs.spring.boot.starter.test)
+    testImplementation(libs.spring.boot.testcontainers)
+    testImplementation(libs.testcontainers.junit.jupiter)
+    testImplementation(libs.testcontainers.postgresql)
+    testRuntimeOnly(libs.junit.platform.launcher)
 }
 
 // Every warning fails the build, as lint does in the other languages.
@@ -36,6 +45,9 @@ tasks.withType<JavaCompile>().configureEach {
 
 tasks.test {
     useJUnitPlatform()
+    // Testcontainers talks to Docker through JNA, which Java 25 warns
+    // about unless native access is allowed.
+    jvmArgs("--enable-native-access=ALL-UNNAMED")
     finalizedBy(tasks.jacocoTestReport)
 }
 
@@ -57,7 +69,7 @@ jacoco {
 // The entry point only wires things together.
 val coveredClasses = files(
     sourceSets.main.get().output.classesDirs.map { dir ->
-        fileTree(dir) { exclude("**/App.class") }
+        fileTree(dir) { exclude("**/DocqaApplication.class") }
     },
 )
 

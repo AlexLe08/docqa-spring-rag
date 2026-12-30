@@ -2,10 +2,11 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Run App",
+      "name": "Run DocQA",
       "type": "java",
       "request": "launch",
-      "mainClass": "dev.alexle.docqa.App"
+      "mainClass": "dev.alexle.docqa.DocqaApplication",
+      "envFile": "${workspaceFolder}/.env"
     }
   ]
 }

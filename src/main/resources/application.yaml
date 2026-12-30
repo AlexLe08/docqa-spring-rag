@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: docqa
+  # The same variables compose.yaml gives the Postgres container, read
+  # from .env (see .env.example). No default password: a missing one
+  # fails at startup rather than trying an empty one.
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:docqa}
+    username: ${POSTGRES_USER:docqa}
+    password: ${POSTGRES_PASSWORD}
+
+management:
+  endpoints:
+    web:
+      # Only /actuator/health is served over HTTP. It reports UP or DOWN
+      # (including the database) and no details, since it will face the
+      # internet once deployed.
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
