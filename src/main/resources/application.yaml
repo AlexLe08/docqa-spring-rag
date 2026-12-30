@@ -2,8 +2,9 @@ spring:
   application:
     name: docqa
   # The same variables compose.yaml gives the Postgres container, read
-  # from .env (see .env.example). No default password: a missing one
-  # fails at startup rather than trying an empty one.
+  # from .env (see .env.example). No default password: when it's unset,
+  # Spring passes the literal text ${POSTGRES_PASSWORD}, and Postgres
+  # refuses the connection at startup.
   datasource:
     url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:docqa}
     username: ${POSTGRES_USER:docqa}

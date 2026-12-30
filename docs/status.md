@@ -11,6 +11,7 @@ The agent that just worked replaces the fields below in every commit
   Gradle; Spring Boot 4.2.1 app with /actuator/health; Postgres 16 +
   pgvector in compose.yaml; Flyway schema (users, documents, chunks,
   embeddings); Testcontainers tests; README, AGENTS.md, docs/plan.md,
-  roadmap and decision record 0013 (Proposed, its Why waits on Alex)
+  roadmap and decision record 0013 (Proposed, with a threat model; its
+  Why waits on Alex); review fixes from PR #1's first review
 - Next: PR review and Alex's merge; then 1.2, the core RAG loop
 - Open questions: 0013's Why (Alex)

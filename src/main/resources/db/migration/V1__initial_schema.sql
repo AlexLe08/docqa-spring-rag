@@ -6,12 +6,17 @@ create extension if not exists vector;
 -- Sign-in comes in milestone 1.5, which adds its own columns.
 create table users (
     id bigint generated always as identity primary key,
-    email text not null unique,
+    email text not null,
     created_at timestamptz not null default now()
 );
 
+-- One account per address, whatever its case: A@x.com and a@x.com are
+-- the same person.
+create unique index users_email_lower_idx on users (lower(email));
+
 -- status follows ingestion: queued when uploaded, then processing, and
--- ready or failed (milestone 1.4 runs it in a background worker).
+-- ready or failed (milestone 1.4 runs it in a background worker). The
+-- app sets updated_at with each status change; nothing here updates it.
 create table documents (
     id bigint generated always as identity primary key,
     user_id bigint not null references users (id) on delete cascade,

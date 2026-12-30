@@ -34,6 +34,24 @@ Actuator's `/actuator/health`, the only endpoint it serves for now.
 
 **Why:** TODO(Alex)
 
+## Threat model
+
+This change brings in one secret, the database password, and the
+endpoint that will be public once deployed (1.9); nothing is reachable
+from the internet yet. Assets: the Postgres data (users' documents and
+chunks, once 1.2 stores them) and its password. Actors: anyone on the
+local network, anyone reading the public repository, and, from 1.9,
+anyone on the internet. Standard tools carry it: Docker's port binding,
+Spring Boot Actuator's exposure settings and Git's ignore rules; nothing
+is custom.
+
+| Threat | Mitigation | Residual risk |
+| ------ | ---------- | ------------- |
+| The database password committed to the public repository | It lives only in `.env`, which is gitignored and which agents may not read (`.claude/settings.json`); `.env.example` holds a placeholder; gitleaks runs in CI and the pre-commit hook | A real password pasted into `.env.example`; gitleaks catches common shapes, not every string |
+| Someone on the local network reaching Postgres | `compose.yaml` binds the port to 127.0.0.1 only | Anyone with a shell on the machine itself |
+| Postgres started with no password, or the app falling back to one | Compose refuses to start without `POSTGRES_PASSWORD` (`:?`); `application.yaml` has no default, so the app can't connect without it | None beyond the above |
+| The health endpoint telling an outsider about the system | Only `health` is exposed over HTTP, with `show-details: never`, so it answers UP or DOWN and nothing else; tests check that `env` and `beans` are 404 and that no details show | It still says whether the database is up; auth, rate limits and Secrets Manager come with 1.5, 1.6 and 1.9, which revisit this |
+
 ## Consequences
 
 - One database holds users, documents, chunks and vectors, so a query can
@@ -62,7 +80,8 @@ Actuator's `/actuator/health`, the only endpoint it serves for now.
 - Limits: one Postgres instance, scaled by a bigger instance or read
   replicas; pgvector's HNSW index suits up to a few million vectors on
   one node, which is far beyond a portfolio's documents.
-- Revisit when: Spring Boot 4.2 nears the end of its open-source support,
+- Revisit when: the service is first reachable from the internet
+  (1.9), or a second secret arrives (the LLM API key, 1.2); Spring Boot 4.2 nears the end of its open-source support,
   or 4.3 ships and Dependabot proposes it; the RDS deploy (1.9) is
   planned, to pin pgvector features to what RDS runs; vectors pass a few
   million, or VecDB (Phase 3) replaces pgvector for search.

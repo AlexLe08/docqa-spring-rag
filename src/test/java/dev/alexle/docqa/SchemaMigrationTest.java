@@ -105,10 +105,38 @@ class SchemaMigrationTest {
   }
 
   @Test
-  void anEmailBelongsToOneUser() {
+  void anEmailBelongsToOneUserWhateverItsCase() {
     insertUser("a@example.com");
 
-    assertThatThrownBy(() -> insertUser("a@example.com"))
+    assertThatThrownBy(() -> insertUser("A@Example.com"))
+        .isInstanceOf(DataIntegrityViolationException.class);
+  }
+
+  @Test
+  void aNegativeChunkIndexIsRejected() {
+    long documentId = insertDocument(insertUser("a@example.com"));
+
+    assertThatThrownBy(() -> insertChunk(documentId, -1))
+        .isInstanceOf(DataIntegrityViolationException.class);
+  }
+
+  @Test
+  void aChunkWithNoTokensIsRejected() {
+    long documentId = insertDocument(insertUser("a@example.com"));
+
+    assertThatThrownBy(() ->
+            jdbc.update(
+                "insert into chunks (document_id, chunk_index, content, token_count) values"
+                    + " (?, 0, '', 0)",
+                documentId))
+        .isInstanceOf(DataIntegrityViolationException.class);
+  }
+
+  @Test
+  void anEmbeddingWithNoDimensionsIsRejected() {
+    long chunkId = insertChunk(insertDocument(insertUser("a@example.com")), 0);
+
+    assertThatThrownBy(() -> insertEmbedding(chunkId, 0, "[1,0,0]"))
         .isInstanceOf(DataIntegrityViolationException.class);
   }
 
