@@ -81,7 +81,7 @@ is custom.
   replicas; pgvector's HNSW index suits up to a few million vectors on
   one node, which is far beyond a portfolio's documents.
 - Revisit when: the service is first reachable from the internet
-  (1.9), or a second secret arrives (the LLM API key, 1.2); Spring Boot 4.2 nears the end of its open-source support,
-  or 4.3 ships and Dependabot proposes it; the RDS deploy (1.9) is
+  (1.9), or a second secret arrives (the LLM API key, 1.2); Spring Boot
+  4.2 nears the end of its open-source support, or 4.3 ships and Dependabot proposes it; the RDS deploy (1.9) is
   planned, to pin pgvector features to what RDS runs; vectors pass a few
   million, or VecDB (Phase 3) replaces pgvector for search.
