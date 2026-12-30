@@ -4,28 +4,52 @@ DocQA: a document question-answering service in Java and Spring Boot. Upload doc
 
 ## Getting started
 
-Java 25, which `.java-version` names: `mise install` with
-[mise](https://mise.jdx.dev) (once per machine,
-`mise settings add idiomatic_version_file_enable_tools java` lets it read
-`.java-version`; it installs Temurin, as CI does), or your own way.
-`./gradlew` downloads Gradle itself. Then:
+You need Java 25 and Docker:
+
+- Java 25, which `.java-version` names: `mise install` with
+  [mise](https://mise.jdx.dev) (once per machine,
+  `mise settings add idiomatic_version_file_enable_tools java` lets it read
+  `.java-version`; it installs Temurin, as CI does), or your own way.
+  `./gradlew` downloads Gradle itself.
+- Docker (Docker Desktop, Colima or OrbStack), running: Postgres runs in it
+  locally, and the tests start their own Postgres in it through
+  [Testcontainers](https://testcontainers.com).
+
+Settings come from environment variables, each listed in `.env.example`.
+`cp .env.example .env` and set your own `POSTGRES_PASSWORD`; `.env` is
+gitignored. Docker Compose reads `.env` by itself.
 
 ```sh
-# build, test, check
+# start Postgres 16 with pgvector (compose.yaml), on 127.0.0.1:5432
+docker compose up -d
+# run the service on http://localhost:8080; Flyway creates the tables
+set -a && . ./.env && set +a
+./gradlew bootRun
+# in another terminal: "status":"UP" once the database is reachable
+curl localhost:8080/actuator/health
+# build, test (needs Docker running), check
 ./gradlew build
-# run it
-./gradlew run
 # what CI runs
 scripts/check.sh
 ```
 
-Settings come from environment variables, each listed in `.env.example`.
-`cp .env.example .env` and fill in your own values; `.env` is gitignored.
-`set -a && . ./.env && set +a` loads it into your shell before you run
-the program.
+`docker compose down` stops Postgres and keeps its data;
+`docker compose down -v` deletes the data too.
 
-In VS Code, F5 runs the program under the debugger, and the Testing view
-runs or debugs a single test.
+In VS Code, F5 runs the service under the debugger (reading `.env`), and
+the Testing view runs or debugs a single test.
+
+## What's in it
+
+Milestone 1.1 of the [plan](docs/plan.md), the skeleton:
+
+- A Spring Boot 4.2 service (`src/main/java/dev/alexle/docqa/`) that
+  serves only `/actuator/health` so far.
+- Postgres 16 with pgvector, the schema in Flyway migrations
+  (`src/main/resources/db/migration/`): users, their documents, each
+  document's chunks, and one embedding per chunk.
+- Tests that run against a real Postgres, the same image as
+  `compose.yaml`, through Testcontainers.
 
 ## Working on it
 
@@ -51,6 +75,7 @@ A few more tools help, on top of the language's:
 
 ## Docs
 
+- [docs/plan.md](docs/plan.md): the project plan, milestone by milestone
 - [docs/roadmap.md](docs/roadmap.md): where the project stands and what's next
 - [docs/decisions/](docs/decisions/): why things are the way they are
 - [docs/github-setup.md](docs/github-setup.md): repository settings and rulesets

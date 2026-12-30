@@ -40,10 +40,17 @@ updates monthly.
 - `./gradlew build`: compile with every warning as an error
   (`-Xlint:all -Werror`), run the JUnit 6 tests in `src/test/java/`,
   check formatting, and fail below the coverage minimum in
-  `build.gradle.kts` (JaCoCo, report in `build/reports/jacoco/`)
+  `build.gradle.kts` (JaCoCo, report in `build/reports/jacoco/`). The
+  tests start Postgres in Docker through Testcontainers, so Docker must
+  be running.
 - `./gradlew spotlessApply`: format with google-java-format;
   `./gradlew spotlessCheck` only checks
-- `./gradlew run`: build and run the program (`App.java`)
+- `docker compose up -d`: start the local Postgres (`compose.yaml`);
+  `docker compose stop` stops it. Never `down -v`, which deletes its
+  data; ask the owner.
+- `./gradlew bootRun`: build and run the service
+  (`DocqaApplication.java`) on port 8080, with `.env` loaded into the
+  shell first (`set -a && . ./.env && set +a`)
 - `./gradlew wrapper --gradle-version <version>`: move to another Gradle
   version (run it twice: the second run updates the wrapper itself)
 - `scripts/check.sh`: everything CI's `check` job runs, one line per step.
@@ -56,8 +63,16 @@ updates monthly.
 
 ## Code rules
 
-- Tests mirror the main tree: `src/test/java/…/GreeterTest.java` tests
-  `src/main/java/…/Greeter.java`.
+- Tests mirror the main tree: `src/test/java/…/FooTest.java` tests
+  `src/main/java/…/Foo.java`. A test that needs the database imports
+  `PostgresContainerConfig` (a real Postgres with pgvector, the image
+  `compose.yaml` runs), never an in-memory stand-in.
+- The schema changes only through a new Flyway migration in
+  `src/main/resources/db/migration/` (`V<n>__<what>.sql`); never edit
+  one that has merged, since databases that ran it won't run it again.
+- Settings live in `src/main/resources/application.yaml`, read from
+  environment variables; each new variable goes in `.env.example`.
+- `docs/plan.md` is the project plan; the roadmap tracks where it stands.
 - The coverage minimum sits just under the current number; raise it when
   coverage rises, never lower it to pass.
 
